@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Organization Management System — Lyceum of Aparri</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f4f6; color: #1a1a1a; }
+
+  :root {
+    --maroon: #C0392B;
+    --maroon-dark: #96281B;
+    --maroon-light: #E74C3C;
+    --maroon-pale: #FDECEA;
+    --maroon-bright: #D44032;
+    --gold: #D4AC0D;
+    --gold-pale: #FEF9E7;
+    --sidebar-bg: #C0392B;
+    --sidebar-text: #fff;
+    --sidebar-muted: rgba(255,255,255,0.75);
+    --sidebar-faint: rgba(255,255,255,0.45);
+    --sidebar-active-bg: #fff;
+    --sidebar-active-text: #C0392B;
+    --sidebar-hover-bg: rgba(255,255,255,0.18);
+  }
+
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 230px;
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.12);
+  }
+  .sidebar-header {
+    padding: 22px 18px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+  }
+  .school-logo { display: flex; align-items: center; gap: 12px; }
+  .logo-crest {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: #fff; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 14px;
+    color: var(--maroon); flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .school-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.3; }
+  .school-sub { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+
+  .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
+  .nav-section {
+    font-size: 10px; color: rgba(255,255,255,0.55);
+    letter-spacing: 0.1em; padding: 12px 10px 5px;
+    text-transform: uppercase; font-weight: 600;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; color: rgba(255,255,255,0.9);
+    transition: background 0.15s, color 0.15s;
+    border: none; background: none; width: 100%; text-align: left;
+    font-family: inherit;
+  }
+  .nav-item:hover { background: var(--sidebar-hover-bg); color: #fff; }
+  .nav-item.active {
+    background: #fff; color: var(--maroon);
+    font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .nav-item.active i { color: var(--maroon); }
+  .nav-item i { font-size: 18px; }
+
+  .sidebar-footer {
+    padding: 14px; border-top: 1px solid rgba(255,255,255,0.2);
+  }
+  .user-row { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,0.25); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; color: #fff; font-weight: 600; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.7); }
+
+  /* MAIN CONTENT */
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; background: #f4f4f6; }
+  .top-bar {
+    padding: 16px 28px; background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0; position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .page-title { font-size: 18px; font-weight: 700; color: #1a1a1a; }
+  .page-sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 8px; font-size: 13px;
+    cursor: pointer; border: 1px solid #d0d0d0;
+    background: #fff; color: #333;
+    transition: background 0.15s, border-color 0.15s;
+    font-family: inherit; font-weight: 500;
+  }
+  .btn:hover { background: #f5f5f5; border-color: #bbb; }
+  .btn-primary {
+    background: var(--maroon); color: #fff;
+    border-color: var(--maroon-dark);
+  }
+  .btn-primary:hover { background: var(--maroon-bright); border-color: var(--maroon-bright); }
+
+  .content { flex: 1; padding: 24px 28px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+  .stat-card {
+    background: #fff; border-radius: 10px; padding: 16px 18px;
+    border: 1px solid #e8e8e8; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .stat-label { font-size: 12px; color: #777; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .stat-val { font-size: 26px; font-weight: 700; color: #1a1a1a; }
+  .stat-sub { font-size: 11px; color: #999; margin-top: 3px; }
+
+  /* CARDS */
+  .card {
+    background: #fff; border: 1px solid #e8e8e8;
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .card-head {
+    padding: 14px 18px; border-bottom: 1px solid #f0f0f0;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fafafa;
+  }
+  .card-title { font-size: 14px; font-weight: 700; color: #1a1a1a; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .full-col { margin-bottom: 18px; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    font-size: 11px; font-weight: 700; color: #555;
+    text-align: left; padding: 11px 16px;
+    background: #f7f7f7; border-bottom: 1px solid #e8e8e8;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  td { padding: 11px 16px; border-top: 1px solid #f0f0f0; color: #222; vertical-align: middle; }
+  tr:hover td { background: #fdf5f5; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .badge-green { background: #e8f8ee; color: #1a7a42; }
+  .badge-maroon { background: var(--maroon-pale); color: var(--maroon-dark); }
+  .badge-gold { background: #fef8e0; color: #7a5c00; }
+  .badge-gray { background: #f0f0f0; color: #555; }
+  .badge-red { background: #fdecea; color: #a92b1a; }
+
+  /* ORG BANNER */
+  .org-banner {
+    background: linear-gradient(120deg, var(--maroon-dark), var(--maroon-bright));
+    border-radius: 12px; padding: 22px 24px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 18px;
+    box-shadow: 0 4px 12px rgba(192,57,43,0.2);
+  }
+  .org-seal {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(255,255,255,0.95); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .org-banner-text h2 { font-size: 16px; font-weight: 700; color: #fff; }
+  .org-banner-text p { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 3px; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border: 1px solid #d8d8d8;
+    border-radius: 8px; background: #fff; margin-bottom: 16px;
+  }
+  .search-bar input {
+    border: none; background: none; font-size: 13px;
+    color: #333; flex: 1; outline: none; font-family: inherit;
+  }
+  .search-bar i { color: #999; font-size: 16px; }
+
+  /* SUMMARY ROW */
+  .summary-row { display: flex; gap: 14px; margin-bottom: 18px; }
+  .summary-box {
+    flex: 1; background: #fff; border-radius: 10px;
+    padding: 14px 16px; border: 1px solid #e8e8e8;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .summary-box .s-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .summary-box .s-val { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-top: 4px; }
+
+  /* ATTENDANCE */
+  .attendance-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 12px; padding: 18px; }
+  .att-card {
+    border: 1px solid #e8e8e8; border-radius: 10px;
+    padding: 12px; display: flex; align-items: center; gap: 10px;
+    background: #fff;
+  }
+  .att-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0; color: #fff;
+  }
+  .att-name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+  .att-role { font-size: 11px; color: #888; }
+  .toggle-att { display: flex; gap: 5px; margin-top: 6px; }
+  .att-btn {
+    padding: 3px 10px; border-radius: 999px; font-size: 11px;
+    border: 1px solid #d0d0d0; cursor: pointer;
+    background: #fff; color: #888; font-weight: 600; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .att-btn.present { background: #e8f8ee; border-color: #1a7a42; color: #1a7a42; }
+  .att-btn.absent { background: #fdecea; border-color: #a92b1a; color: #a92b1a; }
+
+  /* FINANCE */
+  .amount-in { color: #1a7a42; font-weight: 600; }
+  .amount-out { color: #a92b1a; font-weight: 600; }
+  .balance-row { background: #fdf5f5 !important; }
+  .balance-row td { font-weight: 700; color: var(--maroon-dark) !important; }
+
+  .progress-bar { height: 7px; background: #eee; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; background: var(--maroon); border-radius: 999px; }
+
+  .fin-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 16px; border-top: 1px solid #f0f0f0; font-size: 13px; }
+  .fin-row:first-child { border-top: none; }
+
+  /* EVENT ITEMS */
+  .event-item {
+    display: flex; gap: 16px; padding: 14px 18px;
+    border-top: 1px solid #f0f0f0; align-items: flex-start;
+  }
+  .event-date {
+    width: 48px; text-align: center; flex-shrink: 0;
+    background: var(--maroon-pale); border-radius: 8px; padding: 7px 4px;
+    border: 1px solid #f5c6c0;
+  }
+  .event-month { font-size: 10px; color: var(--maroon-dark); font-weight: 700; text-transform: uppercase; }
+  .event-day { font-size: 22px; font-weight: 700; color: var(--maroon-dark); line-height: 1.1; }
+  .event-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .event-meta { font-size: 12px; color: #777; margin-top: 3px; }
+
+  /* MODAL */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px;
+    padding: 28px; width: 460px; max-width: 95%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    animation: popIn 0.18s ease;
+  }
+  @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .modal-title { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+  .close-btn {
+    background: #f5f5f5; border: none; cursor: pointer;
+    color: #555; font-size: 18px; width: 32px; height: 32px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .close-btn:hover { background: var(--maroon-pale); color: var(--maroon); }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; font-weight: 700; color: #555; margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form-input {
+    width: 100%; padding: 9px 12px; font-size: 13px;
+    border: 1px solid #d0d0d0; border-radius: 8px;
+    background: #fff; color: #333; font-family: inherit;
+    transition: border-color 0.15s; outline: none;
+  }
+  .form-input:focus { border-color: var(--maroon); box-shadow: 0 0 0 3px rgba(192,57,43,0.1); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: #1a1a1a; color: #fff; padding: 12px 20px;
+    border-radius: 8px; font-size: 13px; font-weight: 500;
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.25s; z-index: 2000; pointer-events: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--maroon-pale); color: var(--maroon-dark); margin: 3px; font-weight: 600; cursor: pointer; }
+  .chip:hover { background: #f5c6c0; }
+
+  textarea.form-input { resize: vertical; min-height: 70px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="school-logo">
+        <div class="logo-crest">LA</div>
+        <div>
+          <div class="school-name">Lyceum of Aparri</div>
+          <div class="school-sub">Student Organizations</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Main</div>
+      <button class="nav-item active" onclick="showSection('dashboard', this)">
+        <i class="ti ti-layout-dashboard"></i> Dashboard
+      </button>
+      <button class="nav-item" onclick="showSection('members', this)">
+        <i class="ti ti-users"></i> Members
+      </button>
+      <button class="nav-item" onclick="showSection('events', this)">
+        <i class="ti ti-calendar-event"></i> Events
+      </button>
+      <button class="nav-item" onclick="showSection('attendance', this)">
+        <i class="ti ti-clipboard-check"></i> Attendance
+      </button>
+      <div class="nav-section">Finance</div>
+      <button class="nav-item" onclick="showSection('finance', this)">
+        <i class="ti ti-cash"></i> Financial Records
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">MR</div>
+        <div>
+          <div class="user-name">Maria R. Santos</div>
+          <div class="user-role">Organization Adviser</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="top-bar">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-sub" id="page-sub">Academic Year 2025–2026</div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" onclick="openModal('search-modal')"><i class="ti ti-search"></i> Search</button>
+        <button class="btn btn-primary" id="main-action-btn" onclick="handleMainAction()">
+          <i class="ti ti-plus"></i> <span id="main-action-label">New Member</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="section active" id="sec-dashboard">
+        <div class="org-banner">
+          <div class="org-seal">🏛️</div>
+          <div class="org-banner-text">
+            <h2>Supreme Student Council — Lyceum of Aparri</h2>
+            <p>Cagayan Valley &nbsp;·&nbsp; 47 active members &nbsp;·&nbsp; SY 2025–2026</p>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-users" style="color:var(--maroon)"></i> Members</div>
+            <div class="stat-val">47</div>
+            <div class="stat-sub">4 pending approval</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-calendar-event" style="color:var(--maroon)"></i> Events</div>
+            <div class="stat-val">3</div>
+            <div class="stat-sub">upcoming this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-clipboard-check" style="color:var(--maroon)"></i> Attendance</div>
+            <div class="stat-val">89%</div>
+            <div class="stat-sub">last general assembly</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-cash" style="color:var(--maroon)"></i> Fund Balance</div>
+            <div class="stat-val">₱14,350</div>
+            <div class="stat-sub">as of June 2026</div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Upcoming Events</span>
+              <span class="badge badge-maroon">3 events</span>
+            </div>
+            <div class="event-item">
+              <div class="event-date"><div class="event-month">Jun</div><div class="event-day">14</div></div>
+              <div>
+                <div class="event-name">Leadership Seminar</div>
+                <div class="event-meta"><i class="ti ti-map-pin" style="font-size:12px"></i> Audio-Visual Room · 8:00 AM</div>
+                <div style="margin-top:5px"><span class="badge badge-gold">Seminar</span></div>
+              </div>
+            </div>
+            <div class="event-item">
+              <div class="event-date"><div class="event-month">Jun</div><div class="event-day">21</div></div>
+              <div>
+                <div class="event-name">General Assembly</div>
+                <div class="event-meta"><i class="ti ti-map-pin" style="font-size:12px"></i> Gymnasium · 2:00 PM</div>
+                <div style="margin-top:5px"><span class="badge badge-maroon">Assembly</span></div>
+              </div>
+            </div>
+            <div class="event-item">
+              <div class="event-date"><div class="event-month">Jul</div><div class="event-day">4</div></div>
+              <div>
+                <div class="event-name">Foundation Day</div>
+                <div class="event-meta"><i class="ti ti-map-pin" style="font-size:12px"></i> Campus Grounds · All day</div>
+                <div style="margin-top:5px"><span class="badge badge-green">Celebration</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Recent Transactions</span></div>
+            <div class="fin-row"><span>Membership Fees — June</span><span class="amount-in">+₱4,700</span></div>
+            <div class="fin-row"><span>Leadership Seminar Materials</span><span class="amount-out">−₱1,200</span></div>
+            <div class="fin-row"><span>T-shirt Orders — Officers</span><span class="amount-out">−₱2,800</span></div>
+            <div class="fin-row"><span>Fundraising — Canteen Drive</span><span class="amount-in">+₱3,500</span></div>
+            <div style="padding:12px 16px;border-top:1px solid #f0f0f0">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:5px">
+                <span>Budget utilization</span><span>62%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:62%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Officer Directory</span><span class="badge badge-maroon">SY 2025–2026</span></div>
+          <table>
+            <thead><tr><th>Name</th><th>Position</th><th>Year &amp; Course</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600">Juan dela Cruz</td><td>President</td><td>4th Year · BSED</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td style="font-weight:600">Ana Marie Reyes</td><td>Vice President</td><td>3rd Year · BSN</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td style="font-weight:600">Carlo Santos</td><td>Secretary</td><td>3rd Year · BSCS</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td style="font-weight:600">Liza Bautista</td><td>Treasurer</td><td>4th Year · BSA</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td style="font-weight:600">Ryan Domingo</td><td>Auditor</td><td>2nd Year · BSBA</td><td><span class="badge badge-green">Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MEMBERS -->
+      <div class="section" id="sec-members">
+        <div class="search-bar">
+          <i class="ti ti-search"></i>
+          <input type="text" placeholder="Search members by name, course, or year..." id="member-search" oninput="filterMembers(this.value)">
+        </div>
+        <div class="summary-row">
+          <div class="summary-box"><div class="s-label">Total Members</div><div class="s-val">47</div></div>
+          <div class="summary-box"><div class="s-label">Officers</div><div class="s-val">9</div></div>
+          <div class="summary-box"><div class="s-label">Regular Members</div><div class="s-val">38</div></div>
+          <div class="summary-box"><div class="s-label">Pending Approval</div><div class="s-val">4</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Member Registry</span></div>
+          <table>
+            <thead><tr><th>Student ID</th><th>Full Name</th><th>Course &amp; Year</th><th>Role</th><th>Since</th><th>Status</th></tr></thead>
+            <tbody id="member-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EVENTS -->
+      <div class="section" id="sec-events">
+        <div class="summary-row">
+          <div class="summary-box"><div class="s-label">Upcoming</div><div class="s-val">3</div></div>
+          <div class="summary-box"><div class="s-label">Completed</div><div class="s-val">8</div></div>
+          <div class="summary-box"><div class="s-label">Total This AY</div><div class="s-val">11</div></div>
+        </div>
+        <div class="card full-col">
+          <div class="card-head"><span class="card-title">Event Schedule</span><span class="badge badge-maroon">AY 2025–2026</span></div>
+          <table>
+            <thead><tr><th>Date</th><th>Event Name</th><th>Venue</th><th>Time</th><th>Type</th><th>Status</th></tr></thead>
+            <tbody id="event-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="section" id="sec-attendance">
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-head">
+            <span class="card-title">General Assembly — June 21, 2026</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="badge badge-green" id="present-count">42 Present</span>
+              <span class="badge badge-red" id="absent-count">5 Absent</span>
+            </div>
+          </div>
+          <div style="padding:10px 18px;border-bottom:1px solid #f0f0f0;font-size:12px;color:#888">
+            Click Present or Absent to toggle each member's attendance.
+          </div>
+          <div class="attendance-grid" id="attendance-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Attendance Summary by Event</span></div>
+          <table>
+            <thead><tr><th>Event</th><th>Date</th><th>Present</th><th>Absent</th><th>Rate</th></tr></thead>
+            <tbody>
+              <tr><td>Organizational Meeting</td><td>Aug 12, 2025</td><td>44</td><td>3</td><td><span class="badge badge-green">94%</span></td></tr>
+              <tr><td>Team Building</td><td>Sep 5, 2025</td><td>40</td><td>7</td><td><span class="badge badge-gold">85%</span></td></tr>
+              <tr><td>Leadership Seminar</td><td>Oct 18, 2025</td><td>46</td><td>1</td><td><span class="badge badge-green">98%</span></td></tr>
+              <tr><td>Christmas Party</td><td>Dec 15, 2025</td><td>45</td><td>2</td><td><span class="badge badge-green">96%</span></td></tr>
+              <tr><td>General Assembly</td><td>Jun 21, 2026</td><td id="att-sum-p">42</td><td id="att-sum-a">5</td><td><span class="badge badge-green" id="att-sum-rate">89%</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FINANCE -->
+      <div class="section" id="sec-finance">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-arrow-down-circle" style="color:#1a7a42"></i> Total Income</div>
+            <div class="stat-val" style="color:#1a7a42">₱28,400</div>
+            <div class="stat-sub">SY 2025–2026</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-arrow-up-circle" style="color:#a92b1a"></i> Total Expenses</div>
+            <div class="stat-val" style="color:#a92b1a">₱14,050</div>
+            <div class="stat-sub">SY 2025–2026</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-wallet" style="color:var(--maroon)"></i> Net Balance</div>
+            <div class="stat-val">₱14,350</div>
+            <div class="stat-sub">Current fund</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-chart-pie" style="color:var(--maroon)"></i> Budget Used</div>
+            <div class="stat-val">62%</div>
+            <div class="stat-sub">of ₱22,500 budget</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Transaction Ledger</span><span class="badge badge-maroon">AY 2025–2026</span></div>
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>In (₱)</th><th>Out (₱)</th><th>Balance (₱)</th></tr></thead>
+            <tbody>
+              <tr><td>Aug 1, 2025</td><td>Opening balance</td><td><span class="badge badge-gray">Starting Fund</span></td><td class="amount-in">5,000</td><td>—</td><td>5,000</td></tr>
+              <tr><td>Aug 20, 2025</td><td>Membership fees — 1st sem</td><td><span class="badge badge-green">Fees</span></td><td class="amount-in">11,750</td><td>—</td><td>16,750</td></tr>
+              <tr><td>Sep 5, 2025</td><td>Team building expenses</td><td><span class="badge badge-gold">Event</span></td><td>—</td><td class="amount-out">3,500</td><td>13,250</td></tr>
+              <tr><td>Oct 18, 2025</td><td>Leadership seminar materials</td><td><span class="badge badge-gold">Event</span></td><td>—</td><td class="amount-out">1,200</td><td>12,050</td></tr>
+              <tr><td>Nov 10, 2025</td><td>Fundraising drive</td><td><span class="badge badge-green">Fundraising</span></td><td class="amount-in">3,500</td><td>—</td><td>15,550</td></tr>
+              <tr><td>Dec 15, 2025</td><td>Christmas party</td><td><span class="badge badge-gold">Event</span></td><td>—</td><td class="amount-out">4,200</td><td>11,350</td></tr>
+              <tr><td>Jan 15, 2026</td><td>Membership fees — 2nd sem</td><td><span class="badge badge-green">Fees</span></td><td class="amount-in">4,700</td><td>—</td><td>16,050</td></tr>
+              <tr><td>Feb 5, 2026</td><td>Officer uniform / T-shirts</td><td><span class="badge badge-maroon">Supplies</span></td><td>—</td><td class="amount-out">2,800</td><td>13,250</td></tr>
+              <tr><td>Mar 22, 2026</td><td>Miscellaneous supplies</td><td><span class="badge badge-maroon">Supplies</span></td><td>—</td><td class="amount-out">800</td><td>12,450</td></tr>
+              <tr><td>Jun 1, 2026</td><td>Donation — Alumni fund</td><td><span class="badge badge-green">Donation</span></td><td class="amount-in">3,450</td><td>—</td><td>15,900</td></tr>
+              <tr><td>Jun 5, 2026</td><td>Seminar refreshments</td><td><span class="badge badge-gold">Event</span></td><td>—</td><td class="amount-out">1,550</td><td>14,350</td></tr>
+              <tr class="balance-row"><td colspan="3"><strong>Current balance</strong></td><td class="amount-in">₱28,400</td><td class="amount-out">₱14,050</td><td><strong>₱14,350</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MEMBER MODAL -->
+<div class="modal-bg" id="member-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Register New Member</span>
+      <button class="close-btn" onclick="closeModal('member-modal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Student ID</label><input class="form-input" type="text" placeholder="e.g. 2024-00123"></div>
+      <div class="form-group"><label class="form-label">Year Level</label>
+        <select class="form-input"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" placeholder="First name"></div>
+      <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" placeholder="Last name"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Course / Program</label>
+        <select class="form-input"><option>BSED</option><option>BSN</option><option>BSCS</option><option>BSA</option><option>BSBA</option><option>BSIT</option><option>AB Comm</option><option>BSCRIM</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Role</label>
+        <select class="form-input"><option>Regular Member</option><option>Officer</option><option>Committee Head</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Contact Number</label><input class="form-input" type="text" placeholder="09XX-XXX-XXXX"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('member-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addMember()"><i class="ti ti-user-plus"></i> Register Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="modal-bg" id="event-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Add New Event</span>
+      <button class="close-btn" onclick="closeModal('event-modal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group"><label class="form-label">Event Name</label><input class="form-input" type="text" placeholder="e.g. Leadership Training"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label class="form-label">Time</label><input class="form-input" type="time"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Venue</label><input class="form-input" type="text" placeholder="e.g. Gymnasium, AVR"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Event Type</label>
+        <select class="form-input"><option>Assembly</option><option>Seminar</option><option>Fundraising</option><option>Celebration</option><option>Election</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Expected Attendees</label><input class="form-input" type="number" placeholder="47"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Details / Notes</label><textarea class="form-input" placeholder="Event description or agenda..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('event-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addEvent()"><i class="ti ti-calendar-plus"></i> Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCE MODAL -->
+<div class="modal-bg" id="finance-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Record Transaction</span>
+      <button class="close-btn" onclick="closeModal('finance-modal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label class="form-label">Type</label>
+        <select class="form-input" id="fin-type"><option value="in">Income</option><option value="out">Expense</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Description</label><input class="form-input" type="text" placeholder="e.g. Membership fees collection"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Amount (₱)</label><input class="form-input" type="number" placeholder="0.00"></div>
+      <div class="form-group"><label class="form-label">Category</label>
+        <select class="form-input"><option>Fees</option><option>Fundraising</option><option>Donation</option><option>Event</option><option>Supplies</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Official Receipt No.</label><input class="form-input" type="text" placeholder="OR-XXXX (optional)"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('finance-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="showToast('Transaction saved successfully!'); closeModal('finance-modal')"><i class="ti ti-check"></i> Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH MODAL -->
+<div class="modal-bg" id="search-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Quick Search</span>
+      <button class="close-btn" onclick="closeModal('search-modal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="search-bar" style="margin-bottom:10px">
+      <i class="ti ti-search"></i>
+      <input type="text" placeholder="Search members, events, or records...">
+    </div>
+    <div style="font-size:12px;color:#888;margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Recent Searches</div>
+    <div>
+      <span class="chip">Juan dela Cruz</span>
+      <span class="chip">General Assembly</span>
+      <span class="chip">June 2026</span>
+      <span class="chip">Membership fees</span>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('search-modal')">Close</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-check"></i> <span id="toast-msg"></span></div>
+
+<script>
+const members = [
+  { id: '2022-00011', name: 'Juan dela Cruz', course: 'BSED', year: '4th', role: 'President', since: 'Aug 2022', status: 'Active' },
+  { id: '2023-00042', name: 'Ana Marie Reyes', course: 'BSN', year: '3rd', role: 'Vice President', since: 'Aug 2023', status: 'Active' },
+  { id: '2023-00055', name: 'Carlo Santos', course: 'BSCS', year: '3rd', role: 'Secretary', since: 'Aug 2023', status: 'Active' },
+  { id: '2022-00019', name: 'Liza Bautista', course: 'BSA', year: '4th', role: 'Treasurer', since: 'Aug 2022', status: 'Active' },
+  { id: '2024-00088', name: 'Ryan Domingo', course: 'BSBA', year: '2nd', role: 'Auditor', since: 'Aug 2024', status: 'Active' },
+  { id: '2024-00099', name: 'Michelle Tan', course: 'BSIT', year: '2nd', role: 'PRO', since: 'Aug 2024', status: 'Active' },
+  { id: '2023-00061', name: 'Mark Aquino', course: 'BSCRIM', year: '3rd', role: 'Member', since: 'Sep 2023', status: 'Active' },
+  { id: '2024-00102', name: 'Rosa Villanueva', course: 'AB Comm', year: '1st', role: 'Member', since: 'Aug 2024', status: 'Pending' },
+  { id: '2024-00110', name: 'Jay Peralta', course: 'BSED', year: '2nd', role: 'Member', since: 'Aug 2024', status: 'Active' },
+  { id: '2024-00115', name: 'Carla Mendoza', course: 'BSN', year: '1st', role: 'Member', since: 'Sep 2024', status: 'Pending' },
+];
+
+const events = [
+  { date: 'Jun 14, 2026', name: 'Leadership Seminar', venue: 'Audio-Visual Room', time: '8:00 AM', type: 'Seminar', status: 'Upcoming' },
+  { date: 'Jun 21, 2026', name: 'General Assembly', venue: 'Gymnasium', time: '2:00 PM', type: 'Assembly', status: 'Upcoming' },
+  { date: 'Jul 4, 2026', name: 'Foundation Day', venue: 'Campus Grounds', time: 'All day', type: 'Celebration', status: 'Upcoming' },
+  { date: 'Dec 15, 2025', name: 'Christmas Party', venue: 'Function Hall', time: '5:00 PM', type: 'Celebration', status: 'Completed' },
+  { date: 'Oct 18, 2025', name: 'Leadership Seminar', venue: 'Audio-Visual Room', time: '8:00 AM', type: 'Seminar', status: 'Completed' },
+  { date: 'Sep 5, 2025', name: 'Team Building', venue: 'Outdoor Area', time: '7:00 AM', type: 'Other', status: 'Completed' },
+  { date: 'Aug 12, 2025', name: 'Organizational Meeting', venue: 'Room 201', time: '3:00 PM', type: 'Assembly', status: 'Completed' },
+];
+
+const attMembers = [
+  { name: 'Juan dela Cruz', role: 'President', initials: 'JD', present: true },
+  { name: 'Ana Marie Reyes', role: 'Vice President', initials: 'AR', present: true },
+  { name: 'Carlo Santos', role: 'Secretary', initials: 'CS', present: true },
+  { name: 'Liza Bautista', role: 'Treasurer', initials: 'LB', present: true },
+  { name: 'Ryan Domingo', role: 'Auditor', initials: 'RD', present: true },
+  { name: 'Michelle Tan', role: 'PRO', initials: 'MT', present: true },
+  { name: 'Mark Aquino', role: 'Member', initials: 'MA', present: false },
+  { name: 'Jay Peralta', role: 'Member', initials: 'JP', present: true },
+  { name: 'Rosa Villanueva', role: 'Member', initials: 'RV', present: false },
+  { name: 'Carla Mendoza', role: 'Member', initials: 'CM', present: true },
+  { name: 'Ramon Torres', role: 'Member', initials: 'RT', present: true },
+  { name: 'Sheila Gomez', role: 'Committee Head', initials: 'SG', present: false },
+  { name: 'Danny Pascual', role: 'Member', initials: 'DP', present: true },
+  { name: 'Lorna Cruz', role: 'Member', initials: 'LC', present: false },
+  { name: 'Paolo Manalo', role: 'Member', initials: 'PM', present: false },
+];
+
+const avatarColors = ['#C0392B','#E74C3C','#D44032','#96281B','#A93226','#CB4335','#B03A2E','#922B21'];
+
+const pageConfig = {
+  dashboard: { title: 'Dashboard', sub: 'Academic Year 2025–2026', action: 'New Member', modal: 'member-modal' },
+  members: { title: 'Members', sub: 'Registration & directory', action: 'Register Member', modal: 'member-modal' },
+  events: { title: 'Events', sub: 'Schedule & management', action: 'Add Event', modal: 'event-modal' },
+  attendance: { title: 'Attendance Tracking', sub: 'Mark & monitor attendance', action: 'Export Sheet', modal: null },
+  finance: { title: 'Financial Records', sub: 'Income, expenses & ledger', action: 'Record Transaction', modal: 'finance-modal' },
+};
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  btn.classList.add('active');
+  const cfg = pageConfig[id];
+  document.getElementById('page-title').textContent = cfg.title;
+  document.getElementById('page-sub').textContent = cfg.sub;
+  document.getElementById('main-action-label').textContent = cfg.action;
+}
+
+function handleMainAction() {
+  const label = document.getElementById('main-action-label').textContent;
+  const cfg = Object.values(pageConfig).find(c => c.action === label);
+  if (cfg && cfg.modal) openModal(cfg.modal);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function renderMembers(list) {
+  const tbody = document.getElementById('member-tbody');
+  tbody.innerHTML = list.map(m => {
+    const sc = m.status === 'Active' ? 'badge-green' : 'badge-gold';
+    const rc = (m.role === 'Member' || m.role === 'Regular Member') ? 'badge-gray' : 'badge-maroon';
+    return `<tr>
+      <td style="font-family:monospace;font-size:12px;color:#555">${m.id}</td>
+      <td style="font-weight:600">${m.name}</td>
+      <td>${m.course} · ${m.year} Year</td>
+      <td><span class="badge ${rc}">${m.role}</span></td>
+      <td style="color:#888;font-size:12px">${m.since}</td>
+      <td><span class="badge ${sc}">${m.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterMembers(q) {
+  const filtered = q.trim() === '' ? members : members.filter(m =>
+    [m.name, m.course, m.year, m.role, m.id].some(v => v.toLowerCase().includes(q.toLowerCase()))
+  );
+  renderMembers(filtered);
+}
+
+function renderEvents() {
+  const tbody = document.getElementById('event-tbody');
+  tbody.innerHTML = events.map(e => {
+    const sc = e.status === 'Upcoming' ? 'badge-maroon' : 'badge-gray';
+    const tc = { Assembly: 'badge-maroon', Seminar: 'badge-gold', Celebration: 'badge-green' }[e.type] || 'badge-gray';
+    return `<tr>
+      <td style="font-size:12px;color:#777">${e.date}</td>
+      <td style="font-weight:600">${e.name}</td>
+      <td>${e.venue}</td>
+      <td>${e.time}</td>
+      <td><span class="badge ${tc}">${e.type}</span></td>
+      <td><span class="badge ${sc}">${e.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAttendance() {
+  const grid = document.getElementById('attendance-grid');
+  grid.innerHTML = attMembers.map((m, i) => {
+    const bg = avatarColors[i % avatarColors.length];
+    return `<div class="att-card">
+      <div class="att-avatar" style="background:${bg}">${m.initials}</div>
+      <div style="flex:1;min-width:0">
+        <div class="att-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div>
+        <div class="att-role">${m.role}</div>
+        <div class="toggle-att">
+          <button class="att-btn ${m.present ? 'present' : ''}" onclick="setAtt(${i},true)">Present</button>
+          <button class="att-btn ${!m.present ? 'absent' : ''}" onclick="setAtt(${i},false)">Absent</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateAttCounts();
+}
+
+function setAtt(i, present) {
+  attMembers[i].present = present;
+  renderAttendance();
+}
+
+function updateAttCounts() {
+  const p = attMembers.filter(m => m.present).length;
+  const a = attMembers.length - p;
+  const rate = Math.round((p / attMembers.length) * 100);
+  document.getElementById('present-count').textContent = p + ' Present';
+  document.getElementById('absent-count').textContent = a + ' Absent';
+  document.getElementById('att-sum-p').textContent = p;
+  document.getElementById('att-sum-a').textContent = a;
+  const r = document.getElementById('att-sum-rate');
+  r.textContent = rate + '%';
+  r.className = 'badge ' + (rate >= 90 ? 'badge-green' : 'badge-gold');
+}
+
+function addMember() {
+  showToast('Member registered successfully!');
+  closeModal('member-modal');
+}
+
+function addEvent() {
+  showToast('Event added to schedule!');
+  closeModal('event-modal');
+}
+
+renderMembers(members);
+renderEvents();
+renderAttendance();
+</script>
+</body>
+</html>
